@@ -16,6 +16,8 @@
 4. 雙手前後快搓。一個來回算一下，10 秒內約 30 下會起火；停下來溫度會下降。
 5. 起火就成功，會顯示秒數、下數和個人最佳。時間到還沒起火就會下雨，按「重試」再來。
 
+遊戲有音效：倒數、搓木（跟著你的速度，停手就停）、起火、下雨。喇叭按鈕可以隨時靜音，下次開啟會記得。手機沒聲音時，先檢查音量和靜音模式。
+
 光線亮、手離鏡頭約 40～100 公分、正對鏡頭，最容易偵測。
 
 ## 在本機開
@@ -36,7 +38,7 @@ node tools/serve.mjs
 ## 隱私
 
 - 鏡頭影像只在你的裝置上處理，不錄影、不上傳。
-- 最佳紀錄只存在這個瀏覽器的 localStorage。
+- 最佳紀錄和靜音設定只存在這個瀏覽器的 localStorage。
 - 所有檔案都從本站載入。頁面的安全設定（CSP）只准程式和本站連線。
 
 ## 程式結構
@@ -51,6 +53,7 @@ node tools/serve.mjs
 | `js/counter.js`、`js/flow.js` | 搓動計數、畫面流動 |
 | `js/game.js` | 倒數、溫度、成敗 |
 | `js/scene.js`、`js/effects.js`、`js/ui.js` | 木棍木板、粒子、文字面板 |
+| `js/audio.js` | 音效，全部即時合成，沒有外部音檔 |
 | `js/sim.js` | 合成的手（測試與模擬模式） |
 
 ### 怎麼算「一下」
@@ -61,12 +64,13 @@ node tools/serve.mjs
 ## 測試
 
 ```
-npm test                                        # 計數、畫面流動、遊戲規則
-TOOLS=… OUT=… node tests/ui.mjs                 # 真瀏覽器：各尺寸、錯誤提示、真模型載入
+npm test                                        # 計數、畫面流動、遊戲規則、音效邏輯
+TOOLS=… OUT=… node tests/ui.mjs                 # 真瀏覽器：各尺寸、錯誤提示、真模型載入、靜音按鈕
+TOOLS=… node tests/audio.mjs                    # 音效：音量、殘留、有無音效的每格時間
 HAND_GLB=… TOOLS=… OUT=… node tests/hands3d/run.mjs holdout   # 3D 手影像 → 真模型 → 計數
 ```
 
-後兩項需要在專案外的資料夾（`TOOLS`）安裝 `playwright` 和 `three`；`HAND_GLB` 是右手模型，不附在專案裡。
+後三項需要在專案外的資料夾（`TOOLS`）安裝 `playwright` 和 `three`；`HAND_GLB` 是右手模型，不附在專案裡。
 
 **真人搓動未測。** 3D 手和真人的膚色、模糊、光線都不同，實際準確度要請人玩過才知道。結果與限制見 `工作日誌/2026-12-28.md`。
 
@@ -85,3 +89,4 @@ MediaPipe Tasks Vision 0.10.35 與 HandLandmarker 模型（Apache-2.0）、Noto 
 ## 修改紀錄（由 Claude 協助修改）
 
 - 2026-12-28：第一版。完成鏡頭偵測、搓動計數、倒數與 10 秒回合、起火與下雨結果、個人最佳、各種鏡頭錯誤提示、電腦與手機版面、單元測試、瀏覽器測試和 3D 手測試。同日上線到 GitHub Pages，已確認 <https://thortsui.github.io/Hand-made-fire-game/> 能開、檔案和本機一致。真人搓動、真手機和 Safari、Firefox 還沒測。
+- 2026-12-28：加上音效（倒數、搓木、起火、下雨）和靜音按鈕，全部即時合成、沒有外部音檔；計數、難度、手部偵測沒有改。單元測試和 Chromium 瀏覽器測試通過。同日上線。沒有真人聽過，真手機和 Safari、Firefox 沒測。

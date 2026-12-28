@@ -8,6 +8,7 @@ import { HandPipeline } from './pipeline.js';
 import { Scene } from './scene.js';
 import { UI } from './ui.js';
 import { simScript } from './sim.js';
+import { Sound } from './audio.js';
 
 const params = new URLSearchParams(location.search);
 const sim = params.get('sim');                 // 模擬模式：good / slow / stop / lost / one
@@ -16,6 +17,7 @@ const BEST_KEY = sim ? 'hand-made-fire.best.sim' : 'hand-made-fire.best';
 
 const video = document.getElementById('cam');
 const ui = new UI();
+const sound = new Sound();
 const scene = new Scene(document.getElementById('fx'));
 const pipeline = new HandPipeline();
 const game = new Game(loadBest());
@@ -45,12 +47,14 @@ function saveBest(b) {
 
 async function start() {
   const id = ++session;
+  sound.unlock();            // 要在點擊當下，不能等鏡頭開好
   if (sim) { live = true; simStart = performance.now(); newRound(); return; }
   ui.loading('等待鏡頭權限', 0);
   try {
     const stream = await openCamera(video);
     if (id !== session) { stream.getTracks().forEach((t) => t.stop()); return; }
     document.body.classList.add('camera-on');
+    sound.wake();            // iOS 開鏡頭時可能會暫停音效
     const track = stream.getVideoTracks()[0];
     track.addEventListener('ended', () => { if (id === session) fail('ended'); });
     if (track.readyState !== 'live') { fail('ended'); return; }     // 掛上監聽之前就斷了
@@ -80,14 +84,14 @@ function stop() {
   live = false; hands = []; out = null; fresh = null;
   closeCamera(video);
   document.body.classList.remove('camera-on');
-  scene.clear();
+  scene.clear(); sound.rest();
   ui.notice('');
 }
 function fail(kind) { stop(); ui.error(kind); }
 
 function newRound() {
   const now = performance.now();
-  game.reset(now); pipeline.reset(); scene.clear();
+  game.reset(now); pipeline.reset(); scene.clear(); sound.silence();
   hands = []; handsAt = -1e9; out = null; pendingStrokes = 0; movingAt = -1e9;
   if (sim) simStart = now;
   ui.notice(''); ui.show('game');
@@ -131,6 +135,7 @@ function sense(now) {
     pendingStrokes += out.stroke.added;
     if (out.stroke.added) movingAt = now;
     scene.spin(out.stroke.spin);
+    sound.rub(out.stroke, t, game.heat);
   }
 }
 
@@ -152,6 +157,7 @@ function loop(now) {
   const handsSeen = now - handsAt < 200;
   const event = game.update(now, { ready: !!out?.ready, handsSeen, halfStrokes: pendingStrokes });
   pendingStrokes = 0;
+  sound.follow(game, now, event);
   if (event === 'start') { pipeline.startCounting(); movingAt = now; }
   if (event === 'cancel') pipeline.gate.reset();
   if (event === 'success' && game.result.record) saveBest(game.best);
@@ -181,8 +187,14 @@ document.getElementById('again').addEventListener('click', newRound);
 document.getElementById('close').addEventListener('click', () => { stop(); ui.best(game.best); ui.show('start'); });
 addEventListener('resize', () => scene.resize());
 
+ui.muted(sound.muted);
+ui.el.mute.addEventListener('click', () => { sound.setMuted(!sound.muted); ui.muted(sound.muted); });
+// 音效被系統暫停後，不一定能自己恢復，所以每次點擊都再試一次
+addEventListener('click', () => sound.wake());
+
 // 切到背景時計時會失準，所以回合作廢，回來重新就位
 document.addEventListener('visibilitychange', async () => {
+  sound.background(document.hidden);
   if (!live) return;
   if (document.hidden) {
     if (game.phase === Phase.Countdown || game.phase === Phase.Playing) { newRound(); ui.notice('剛才離開了畫面，這回合重新開始'); }
@@ -196,7 +208,7 @@ document.addEventListener('visibilitychange', async () => {
 
 if (sim) { document.body.classList.add('sim'); scene.realHands = false; }
 // 網址加 ?debug 才提供，給自動測試讀狀態
-if (params.has('debug')) window.__fire = { game, pipeline, get detector() { return detector; }, get fps() { return fps; }, get hands() { return hands; } };
+if (params.has('debug')) window.__fire = { game, pipeline, sound, get detector() { return detector; }, get fps() { return fps; }, get hands() { return hands; } };
 ui.best(game.best);
 ui.show('start');
 requestAnimationFrame(loop);

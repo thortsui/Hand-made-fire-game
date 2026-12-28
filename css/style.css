@@ -101,6 +101,18 @@ h2 { font-size: clamp(38px, 7vmin, 60px); }
   pointer-events: auto; position: absolute; right: max(var(--pad), env(safe-area-inset-right)); bottom: max(var(--pad), env(safe-area-inset-bottom));
   font: 500 .9rem/1 var(--body); color: var(--bone); background: rgba(21,16,12,.6); border: 1px solid rgba(246,232,207,.4); border-radius: 6px; padding: 14px; cursor: pointer;
 }
+/* 靜音：平常在右下角；遊戲中排在「關閉鏡頭」左邊 */
+#mute {
+  position: fixed; z-index: 5; right: max(var(--pad), env(safe-area-inset-right)); bottom: max(var(--pad), env(safe-area-inset-bottom));
+  width: 45px; height: 45px; padding: 9px; color: var(--bone); background: rgba(21,16,12,.6);
+  border: 1px solid rgba(246,232,207,.4); border-radius: 6px; cursor: pointer;
+}
+body:is([data-panel='game'], [data-panel='result']) #mute { right: calc(max(var(--pad), env(safe-area-inset-right)) + 98px); }
+#mute svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#mute .body { fill: currentColor; }
+#mute .off, #mute[aria-pressed='true'] .on { display: none; }
+#mute[aria-pressed='true'] { color: var(--flame); border-color: var(--flame); }
+#mute[aria-pressed='true'] .off { display: inline; }
 body[data-panel='result'] :is(#hint, #big) { display: none; }
 #notice {
   position: fixed; z-index: 4; left: 50%; translate: -50% 0; top: clamp(120px, 24vmin, 200px); width: max-content; max-width: calc(100vw - 32px);
@@ -118,6 +130,8 @@ body[data-panel='result'] :is(#hint, #big) { display: none; }
   #result h2 { font-size: 32px; } #result .score b { font-size: 60px; }
   #gauge { top: calc(max(var(--pad) * .6, env(safe-area-inset-top)) + clamp(62px, 13vmin, 116px)); width: calc(100vw - 2 * var(--pad)); }
   #hint { bottom: calc(max(var(--pad), env(safe-area-inset-bottom)) + 62px); }
+  /* 這三個面板貼著底部，按鈕改到右上角 */
+  body:is([data-panel='start'], [data-panel='loading'], [data-panel='error']) #mute { bottom: auto; top: max(var(--pad), env(safe-area-inset-top)); }
 }
 /* —— 橫式手機（很矮） —— */
 @media (orientation: landscape) and (max-height: 480px) {

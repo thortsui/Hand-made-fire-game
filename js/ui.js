@@ -28,7 +28,7 @@ export class UI {
   constructor() {
     this.el = Object.fromEntries(['start', 'loading', 'error', 'result', 'hud', 'time', 'count', 'temp', 'tempFill',
       'gauge', 'hint', 'big', 'loadText', 'loadBar', 'errTitle', 'errText', 'resTitle', 'resMain', 'resUnit', 'resRounds',
-      'resBest', 'resNote', 'again', 'open', 'retryCam', 'close', 'startBest', 'notice'].map((k) => [k, $(k)]));
+      'resBest', 'resNote', 'again', 'open', 'retryCam', 'close', 'startBest', 'notice', 'mute'].map((k) => [k, $(k)]));
     this.cache = {};
   }
 
@@ -57,6 +57,8 @@ export class UI {
   }
 
   notice(text) { this.#text('notice', text); this.el.notice.hidden = !text; }
+
+  muted(on) { this.el.mute.setAttribute('aria-pressed', String(on)); }
 
   best(best) {
     this.#text('startBest', best ? `個人最佳 ${best.seconds.toFixed(2)} 秒，鑽了 ${best.rounds} 下` : '');
