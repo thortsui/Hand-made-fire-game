@@ -1,4 +1,4 @@
-// 3D 手 → 真的 MediaPipe → 真的計數器。
+// 3D 手 → 真的 MediaPipe → 真的計數器。這裡以指尖朝上、斜上為主；指尖朝鏡頭的測試在 tests/rub3d/。
 // 需要 three、playwright（裝在專案外）和一個右手 glb：
 //   HAND_GLB=<右手.glb> TOOLS=<有 node_modules 的資料夾> OUT=<輸出資料夾> \
 //     node tests/hands3d/run.mjs tune|tune2|holdout|preview|round-fast|round-slow
@@ -47,7 +47,7 @@ try {
       for (const o of all[what]) {
         const r = await page.evaluate((q) => window.runScenario(q), o);
         writeFileSync(join(OUT, `${what}-${String(rows.length + 1).padStart(2, '0')}.json`), JSON.stringify(r));
-        rows.push({ 情境: r.name, 實際: +r.truth.toFixed(1), 算到: r.count, 誤差: +(r.count - r.truth).toFixed(1), '0手': pct(r.seen[0]), '1手': pct(r.seen[1]), '2手': pct(r.seen[2]), 就位ms: r.ready, 來源: JSON.stringify(r.leaders) });
+        rows.push({ 情境: r.name, 實際: +r.truth.toFixed(1), 算到: r.count, 誤差: +(r.count - r.truth).toFixed(1), '0手': pct(r.seen[0]), '1手': pct(r.seen[1]), '2手': pct(r.seen[2]), 就位ms: r.ready, 合掌偵測: pct(r.spots) });
         if (rows.length === 1) console.log('推論：', r.delegate);
       }
       console.table(rows); console.log(`共 ${((Date.now() - t0) / 1000).toFixed(0)} 秒`);
@@ -77,7 +77,7 @@ async function round({ hz, want }) {
   await phase('countdown'); await page.waitForTimeout(400); await shot('2-countdown');
   await phase('playing'); await page.waitForTimeout(6500); await shot('3-playing');
   await page.waitForFunction(() => ['success', 'fail'].includes(window.__fire.game.phase), null, { timeout: 15000, polling: 50 });
-  const r = await page.evaluate(() => ({ ...window.__fire.game.result, truth: window.stage3d.truth, fps: window.__fire.fps, source: window.__fire.pipeline.counter.leader }));
+  const r = await page.evaluate(() => ({ ...window.__fire.game.result, truth: window.stage3d.truth, fps: window.__fire.fps,  }));
   await page.waitForTimeout(900); await shot('4-effect');
   await page.waitForTimeout(1600); await shot('5-result');
   console.log(JSON.stringify({ 頻率: hz, 結果: r, 符合預期: r.success === (want === 'success'), 主控台錯誤: errors }, null, 1));

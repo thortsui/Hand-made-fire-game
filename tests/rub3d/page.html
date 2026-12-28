@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="zh-Hant-TW"><meta charset="utf-8"><title>指尖朝鏡頭測試</title>
+<body style="margin:0;background:#222"><script type="module">
+import { createStage, makeSpec, frameTimes, rng } from '/tools/rub/stage.js';
+const q = new URLSearchParams(location.search), stage = await createStage({ photos: await (await fetch('/photos.json')).json() });
+const cv = stage.gl.domElement; document.body.append(cv); cv.style.width = '100%';
+const { HandDetector } = await import('/js/detector.js'), { HandPipeline } = await import('/js/pipeline.js'), { parseModel } = await import('/js/rubnet.js');
+const nets = async () => parseModel(await (await fetch(q.get('model') ?? '/models/rub.bin')).arrayBuffer());
+const Old = q.has('old') ? (await import('/old/js/pipeline.js')).HandPipeline : null;       // 舊版（只有比較時用）
+let detector, clock = 1000;
+const WARM = 1.7;
+
+/** 逐格跑一段：source(i) 畫好第 i 格並回傳影像；times 是每格秒數，從 0 開始計次的時間是 start */
+async function play(times, source, W, H, start, keep) {
+  detector ??= await HandDetector.create({});
+  const pipe = new HandPipeline(await nets()), old = Old && new Old(); clock += 3000;
+  const blank = document.createElement('canvas'); blank.width = W; blank.height = H; blank.getContext('2d').fillRect(0, 0, W, H);
+  for (let i = 0; i < 3; i++) detector.detect(blank, clock += 33);
+  const base = clock + 40, seen = [0, 0, 0]; let ready = null, oldReady = null, on = false, spots = 0, n = 0, rub = 0; const log = [], strip = keep ? Object.assign(document.createElement('canvas'), { width: 1280, height: 640 }) : null;
+  for (let i = 0; i < times.length; i++) {
+    const src = await source(i), t = base + times[i] * 1000, lm = detector.detect(src, t); clock = t;
+    if (!on && times[i] >= start) { on = true; pipe.startCounting(); old?.startCounting(); }
+    const r = pipe.process(t, lm, src, W, H, on, true), o = old?.process(t, lm, src, W, H, on);
+    if (r.ready) ready ??= Math.round(times[i] * 1000); if (o?.ready) oldReady ??= Math.round(times[i] * 1000);
+    if (on) { n++; seen[Math.min(2, lm.length)]++; if (r.spot) spots++; if (r.stroke.p > .5) rub++; }
+    if (keep) log.push([+times[i].toFixed(3), lm.length, +(r.spot?.score ?? 0).toFixed(2), pipe.region && [pipe.region.x, pipe.region.y, pipe.region.size].map((v) => +v.toFixed(3)), +(pipe.out?.p ?? 0).toFixed(3), +(pipe.out?.rate ?? 0).toFixed(2), +pipe.counter.total.toFixed(3), old ? old.counter.halfStrokes / 2 : null]);
+    if (keep && i >= 70 && i < 102) { const k = i - 70, g = strip.getContext('2d'); g.drawImage(pipe.patch.canvas, k % 8 * 160, (k >> 3) * 160, 160, 160); }
+    if (i % 12 === 0) await new Promise((k) => setTimeout(k));
+  }
+  return { count: +pipe.counter.total.toFixed(2), old: old ? old.counter.halfStrokes / 2 : null, oldLeader: old?.counter.leader, ready, oldReady, noHand: +(seen[0] / n).toFixed(2), spots: +(spots / n).toFixed(2), rub: +(rub / n).toFixed(2), log, strip: strip?.toDataURL() };
+}
+
+/** 3D 手的情境。前 1.7 秒合掌不動（就位＋倒數），之後 10 秒計次 */
+window.runScenario = async ({ name, seed, over }) => {
+  const o = makeSpec(seed, over); o.sec = WARM + 10; if (o.kind === 'rub') o.lead = WARM - .1; Object.assign(o, over.after ?? {}); await stage.setup(o);
+  const H = o.aspect < 1 ? 1280 : 720, W = Math.round(H * o.aspect); stage.gl.setSize(W, H, false);
+  const ts = frameTimes(o), m = stage.motion;
+  const r = await play(ts, async (i) => { stage.render(ts[i], W, H, null, null, o.shutter > .012 ? 5 : 3); return cv; }, W, H, WARM, over.keep);
+  const { log, strip, ...rest } = r; return { name, kind: o.kind, spec: o, truth: +(m.phase(WARM + 10) - m.phase(WARM)).toFixed(2), ...rest, ...(over.keep ? { log, strip } : {}) };
+};
+/** 真人影片（先轉成逐格 JPG）：files 是網址清單 */
+window.runFrames = async ({ name, files, fps, start = 0, skip = 1 }) => {
+  const imgs = files.filter((_, i) => i % skip === 0), im = new Image(); im.src = imgs[0]; await im.decode(); const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d');
+  const ts = imgs.map((_, i) => i * skip / fps);
+  return { name, ...await play(ts, async (i) => { const k = new Image(); k.src = imgs[i]; await k.decode(); g.drawImage(k, 0, 0); return c; }, c.width, c.height, start, true), strip: undefined };
+};
+/** 靜態照片：合掌偵測分數 */
+window.lookAt = async (url) => {
+  const im = new Image(); im.src = url; await im.decode(); const pipe = new HandPipeline(await nets()), c = document.createElement('canvas'), k = Math.min(1, 1280 / Math.max(im.naturalWidth, im.naturalHeight)); c.width = im.naturalWidth * k; c.height = im.naturalHeight * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+  detector ??= await HandDetector.create({}); let lm, ready = false; clock += 5000; for (let i = 0; i < 45; i++) { lm = detector.detect(c, clock += 33); if (pipe.process(clock, lm, c, c.width, c.height, false).ready) { ready = i * 33; break; } }
+  return { url, mp: lm.length, score: pipe.spot?.score ?? 0, spot: pipe.spot, ready };
+};
+
+/** 完整一局用：把畫面當成鏡頭串流，依遊戲階段決定動作 */
+window.openStream = async (seed, over, game) => {
+  const o = makeSpec(seed, over); o.sec = 40; o.lead = 0; o.apartAt = (t) => window.apart ?? 0; await stage.setup(o); stage.gl.setSize(1280, 720, false);
+  const stream = cv.captureStream(0), track = stream.getVideoTracks()[0], m = stage.motion, t0 = performance.now(); let began = null, last = 0; window.truth = 0;
+  const env = m.phase;
+  const tick = (now) => {
+    requestAnimationFrame(tick); if (now - last < 1000 / o.fps - 4) return; last = now;
+    const phase = game().phase; if (phase === 'playing') began ??= now; else if (phase === 'waiting') began = null;
+    window.apart = phase === 'waiting' ? Math.max(0, .12 - Math.max(0, (now - t0) / 1000 - 1) * .12) : 0;
+    const s = began == null ? 0 : (now - began) / 1000; if (phase === 'playing') window.truth = env(s) - env(0);
+    stage.render(s, 1280, 720, null, null, 2); track.requestFrame();
+  };
+  requestAnimationFrame(tick); return stream;
+};
+window.stageReady = true;
+</script></body></html>

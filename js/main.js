@@ -3,8 +3,9 @@
 import { GAME } from './config.js';
 import { Game, Phase } from './game.js';
 import { openCamera, closeCamera } from './camera.js';
-import { HandDetector } from './detector.js';
+import { HandDetector, ModelError } from './detector.js';
 import { HandPipeline } from './pipeline.js';
+import { parseModel } from './rubnet.js';
 import { Scene } from './scene.js';
 import { UI } from './ui.js';
 import { simScript } from './sim.js';
@@ -25,7 +26,9 @@ const game = new Game(loadBest());
 let live = false;          // 鏡頭和偵測都就緒
 let detector = null;
 let hands = [];            // 最近一格的 landmarks
-let handsAt = -1e9;
+let landmarksAt = -1e9;
+let handsAt = -1e9;        // 最近一次看到手（關節或合掌偵測）
+let detectMs = 0, skipped = 0;
 let out = null;            // 最近一格的處理結果
 let pendingStrokes = 0;
 let movingAt = -1e9;
@@ -69,6 +72,8 @@ async function start() {
       detector.onFatal = () => { detector = null; fail('model'); };
       if (id !== session) return;
     }
+    if (!pipeline.rub) pipeline.use(await loadRubModel());
+    if (id !== session) return;
     live = true;
     watchFrames(id);
     newRound();
@@ -77,6 +82,15 @@ async function start() {
     console.warn('無法開始：', e.kind ?? e, e.cause ?? '');
     fail(e.kind ?? 'camera');
   }
+}
+
+/** 搓手判斷模型（約 0.4 MB） */
+async function loadRubModel() {
+  try {
+    const res = await fetch(new URL('../models/rub.bin', import.meta.url));
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return parseModel(await res.arrayBuffer());
+  } catch (e) { throw new ModelError('model', e); }
 }
 
 function stop() {
@@ -124,13 +138,21 @@ function sense(now) {
   } else {
     t = takeFrame(now);
     if (t == null || !w) return;
-    found = detector.detect(video, t);
+    // MediaPipe 在這台裝置上偏慢時，遊戲中隔幾格才跑一次，把影格速度留給搓手判斷
+    const playing = game.phase === Phase.Playing;
+    if (!playing || detectMs < 12 || ++skipped >= 3) {
+      const s = performance.now(); skipped = 0;
+      found = detector.detect(video, t);
+      detectMs += (performance.now() - s - detectMs) * .1;
+    } else found = null;
   }
   if (lastFrameAt) fps += (1000 / Math.max(8, now - lastFrameAt) - fps) * .05;
   lastFrameAt = now;
-  out = pipeline.process(t, found, source, w, h, game.phase === Phase.Playing);
-  if (found.length) { hands = found; handsAt = now; }
-  else if (now - handsAt > 250) hands = [];
+  const playing = game.phase === Phase.Playing;
+  out = pipeline.process(t, found, source, w, h, playing, playing || game.phase === Phase.Countdown);
+  if (found?.length) { hands = found; landmarksAt = now; }
+  else if (now - landmarksAt > 250) hands = [];
+  if (out.seen) handsAt = now;
   if (out.stroke) {
     pendingStrokes += out.stroke.added;
     if (out.stroke.added) movingAt = now;
@@ -175,7 +197,7 @@ function loop(now) {
     if (now - game.since > 5000) ui.notice(fps < 18 && !sim ? '鏡頭畫面有點慢，光線亮一點會更準' : '');
   }
   scene.render(dt, {
-    mode: game.phase, heat: game.heat, since, hands, moving: now - movingAt < 400,
+    mode: game.phase, heat: game.heat, since, hands, spot: out?.spot, moving: now - movingAt < 400,
     aspect: sim ? innerWidth / innerHeight : video.videoWidth / video.videoHeight || 16 / 9,
     home: { x: .5, y: .5, s: .34 },
   });

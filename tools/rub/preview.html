@@ -1,0 +1,8 @@
+<!DOCTYPE html><meta charset="utf-8"><body style="margin:0"><script type="module">
+import { createStage, makeSpec, frameTimes } from './stage.js';
+const st = await createStage({ photos: await (await fetch('/photos.json')).json() });
+document.body.append(st.gl.domElement);
+window.shot = async (seed, over, t, W, H) => { const o = makeSpec(seed, over); await st.setup(o); st.gl.setSize(W ?? 480, H ?? 270, false); st.render(t, W ?? 480, H ?? 270, null, null, 6); return { kind: o.kind, box: st.box(), url: st.gl.domElement.toDataURL('image/jpeg', .9) }; };
+window.crop = async (seed, over, t) => { const o = makeSpec(seed, over); await st.setup(o); st.pose(0); const b = st.box() ?? { x: .8, y: .5, w: .2, h: .2 }; st.gl.setSize(128, 128, false); st.render(t, 128, 128, null, { x: b.x, y: b.y, size: 3.2 * Math.max(b.w, b.h) }); return { url: st.gl.domElement.toDataURL('image/jpeg', .9) }; };
+window.ready = true;
+</script></body>

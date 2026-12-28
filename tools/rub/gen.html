@@ -1,0 +1,29 @@
+<!DOCTYPE html><meta charset="utf-8"><script type="module">
+import { createStage, makeSpec, frameTimes, rng } from './stage.js';
+const st = await createStage({ photos: await (await fetch('/photos.json')).json() });
+const N = 128;                                   // 時序資料的邊長：手部區域的 2 倍範圍
+export const ROI = 1.6;                          // 手部區域 = 兩手範圍長邊 × 1.6
+/** 產生一段：手部附近的灰階連續影格＋標記，外加幾張整個畫面的彩色圖 */
+window.clip = async (seed, over = {}, dets = 3, most = 200) => {
+  const o = makeSpec(seed, over); await st.setup(o); const R = rng(seed * 31 + 9);
+  const ts = frameTimes(o).slice(0, most); st.pose(o.kind === 'enter' && o.shiftHz <= 1.5 ? 5.9 : 0);
+  const b = st.box() ?? { x: R.u(.2, .8) * o.aspect, y: R.u(.2, .8), w: R.u(.1, .35), h: .1 }, roi = ROI * Math.max(b.w, b.h), v = { x: b.x, y: b.y, size: 2 * roi };
+  const px = new Uint8Array(ts.length * N * N), lab = [];
+  ts.forEach((t, i) => {
+    const d = st.pixels(t, N, N, v, o.shutter > .012 ? 6 : 4), at = i * N * N;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const s = ((N - 1 - y) * N + x) * 4; px[at + y * N + x] = .3 * d[s] + .59 * d[s + 1] + .11 * d[s + 2] + .5; }
+    const m = st.motion, tm = t + Math.min(o.shutter, .85 / o.fps) / 2; st.pose(tm); const q = st.box();
+    lab.push([t, m.phase(tm), m.env(tm), m.hz(tm), m.rel(tm), ...(q ? [(q.x - v.x) / v.size + .5, (q.y - v.y) / v.size + .5, q.w / v.size, q.h / v.size] : [0, 0, 0, 0])].map((z) => +z.toFixed(4)));
+  });
+  const full = [], dl = [];
+  for (let i = 0; i < dets; i++) {
+    const t = R.u(0, o.sec), H = o.aspect >= 1 ? Math.round(192 / o.aspect) : 192, W = o.aspect >= 1 ? 192 : 108, d = st.pixels(t, W, H, null, 4), c = new Uint8Array(W * H * 3);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) for (let k = 0; k < 3; k++) c[(y * W + x) * 3 + k] = d[((H - 1 - y) * W + x) * 4 + k];
+    st.pose(t); const q = st.box(), both = ['rub', 'still', 'shift', 'cam', 'fingers'].includes(o.kind) && !(o.leave && Math.abs(t - o.leaveAt - .4) < .75);
+    full.push(c); dl.push({ W, H, box: q && [q.x, q.y, q.w, q.h].map((z) => +z.toFixed(4)), both });
+  }
+  const head = new TextEncoder().encode(JSON.stringify({ spec: o, v, n: ts.length, N, lab, dl })), len = new Uint32Array([head.length]);
+  await fetch('/clip', { method: 'POST', body: new Blob([len, head, px, ...full]) });
+};
+window.ready = true;
+</script>

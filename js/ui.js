@@ -17,10 +17,10 @@ const ERRORS = {
 };
 
 const READY_HINT = {
-  none: '雙手舉到鏡頭前，掌心相對',
-  apart: '兩手再靠近，合掌夾住木棍',
+  none: '雙手合掌，指尖朝鏡頭',
+  apart: '兩手再靠近，掌心相貼',
   far: '手離鏡頭近一點',
-  one: '看到一隻手了，兩手合在一起',
+  one: '看到手了，合掌、指尖朝鏡頭',
   hold: '很好，保持住',
 };
 
@@ -80,7 +80,7 @@ export class UI {
 
     let line = '', big = '';
     if (game.phase === 'waiting') line = READY_HINT[hint] ?? READY_HINT.none;
-    else if (game.phase === 'countdown') { line = '數到開始就前後搓'; big = String(game.countdownNumber(now)); }
+    else if (game.phase === 'countdown') { line = '指尖朝鏡頭，數到開始就前後搓'; big = String(game.countdownNumber(now)); }
     else if (game.phase === 'playing') {
       if (now - game.since < 700) big = '開始！';
       line = handsLost ? '看不到手，快回到鏡頭前' : cooling ? '別停，溫度在下降' : game.heat > .75 ? '快起火了，再快一點' : '前後搓，越快越好';

@@ -1,10 +1,10 @@
-// 搓動計數。純函式模組：輸入時間戳和整理好的手部資料，輸出「單向」次數。
+// 依關節座標計數。只給模擬模式（?sim=）用；真的鏡頭影像由 js/rubnet.js 判斷。
+// 純函式模組：輸入時間戳和整理好的手部資料，輸出「單向」次數。
 //
-// 三個訊號來源，各自跑一個峰谷偵測器：
+// 兩個訊號來源，各自跑一個峰谷偵測器：
 //   two  兩手相對位移（掌心、指尖）＋兩手大小比（深度方向）
-//   flow 手部區域左右兩半的相對畫面流動。合掌後 MediaPipe 多半只看到一隻手，實際上最常用這個
-//   one  那一隻手自己的位移和大小（沒有畫面流動可用時的最後備援）
-// 平時聽 two；它沒動靜而其他來源連續有動作時才換手，並補上中間漏掉的次數。
+//   one  那一隻手自己的位移和大小
+// 平時聽 two；它沒動靜而另一個連續有動作時才換手，並補上中間漏掉的次數。
 
 import { COUNTER as C } from './config.js';
 
@@ -107,7 +107,6 @@ export class RubCounter {
   reset() {
     this.two = new StrokeDetector(C.minTwo);
     this.one = new StrokeDetector(C.minOne);
-    this.flow = new StrokeDetector(C.minFlow);
     this.leader = 'two';
     this.halfStrokes = 0;
     this.lastStroke = -1e9;   // 最後一次採計的折返時間
@@ -115,8 +114,6 @@ export class RubCounter {
     this.pairTimes = [];      // 最近每格有沒有看到兩隻手
     this.followId = null; this.followT = -1e9;
     this.startT = null;
-    this.rubAt = -1e9;
-    this.rubSince = null;     // 畫面流動從什麼時候起一直是「兩手反向」
   }
 
   get rounds() { return Math.floor(this.halfStrokes / 2); }
@@ -124,10 +121,9 @@ export class RubCounter {
   /**
    * @param t      毫秒
    * @param frame  HandTracks.update 的結果
-   * @param flow   FlowTracker 的結果 {value:[..], relative:boolean} 或 null
    * @returns {{added:number, spin:number, source:string, rate:number}}
    */
-  update(t, frame, flow = null) {
+  update(t, frame) {
     if (this.startT == null) { this.startT = t; this.lastStroke = t - C.minHalfMs; }
     const s = frame.scale || 1;
 
@@ -150,22 +146,15 @@ export class RubCounter {
         this.one.push(t, [hand.palm.x / s, hand.palm.y / s, 0.9 * Math.log(hand.size / s)]);
       }
     }
-    if (flow) {
-      this.flow.push(t, flow.value);
-      if (flow.relative) { this.rubSince ??= t - C.rubLookbackMs; this.rubAt = t; }
-      else if (t - this.rubAt > C.rubGapMs) this.rubSince = null;   // 一兩格的誤判不中斷
-    }
 
     this.pairTimes.push({ t, ok: !!frame.pair });
     while (t - this.pairTimes[0].t > 500) this.pairTimes.shift();
     const pairRatio = this.pairTimes.filter((p) => p.ok).length / this.pairTimes.length;
-    this.#chooseLeader(t, pairRatio >= 0.6, flow);
+    this.#chooseLeader(t, pairRatio >= 0.6);
 
-    // 備援訊號只採計「兩手反向」期間的動作；一變成整體移動就暫停，也不回頭補算
-    const from = !flow || (this.leader === 'two' && pairRatio >= 0.6) ? this.startT : Math.max(this.startT, this.rubSince ?? Infinity);
     let added = 0;
     for (const e of this[this.leader].events) {
-      if (e >= from && e - this.lastStroke >= C.minHalfMs) {
+      if (e >= this.startT && e - this.lastStroke >= C.minHalfMs) {
         this.lastStroke = e; added++;
       }
     }
@@ -180,23 +169,16 @@ export class RubCounter {
     };
   }
 
-  #chooseLeader(t, pairTrusted, flow) {
-    const from = Math.max(this.lastStroke + C.minHalfMs, flow ? this.rubSince ?? Infinity : -1e9);
-    const recent = (name) => this[name].events.filter((e) => e > from && t - e < 900).length;
+  #chooseLeader(t, pairTrusted) {
+    const from = this.lastStroke + C.minHalfMs;
     const silent = t - this.lastStroke;
-
     if (this.leader !== 'two') {
       // 兩手訊號恢復而且真的有在動，才切回去
       const alive = this.two.events.filter((e) => t - e < 700).length >= 2;
       if (pairTrusted && (alive || silent > 700)) { this.#switch('two', t); return; }
     }
     if (silent < 300 || t - this.leaderSince < 300) return;
-    // 畫面流動要「兩手反向」才可信；兩手一起平移時不會成立
-    if (this.leader !== 'flow' && flow && recent('flow') >= (pairTrusted ? 3 : 2)) {
-      this.#switch('flow', t); return;
-    }
-    // 單手訊號分不出搓動和整體平移，所以同樣受 rubSince 限制
-    if (!pairTrusted && this.leader !== 'one' && recent('one') >= 2) this.#switch('one', t);
+    if (!pairTrusted && this.leader !== 'one' && this.one.events.filter((e) => e > from && t - e < 900).length >= 2) this.#switch('one', t);
   }
 
   #switch(name, t) { this.leader = name; this.leaderSince = t; }

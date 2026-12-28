@@ -18,11 +18,23 @@ export const READY = {
   twoHandsMs: 500,          // 兩手靠近，維持多久算就位
   oneHandRecentMs: 650,     // 剛看過兩隻手，現在合掌只剩一隻
   oneHandMs: 1_200,         // 從頭到尾只看到一隻（合掌被看成一隻）
+  spotMs: 700,              // 找到合掌的手（指尖朝鏡頭也算），維持多久算就位
+  spotScore: .6,
   gapMs: 300,               // 容許中斷
   maxDistance: 1.25,        // 兩手中心距離，單位是手的大小
   minSize: 0.10,            // 手太小（離太遠）不算，單位是畫面高度
 };
 
+// 找合掌的手（js/rubnet.js 的 HandsFinder）
+export const SPOT = {
+  waitEveryMs: 90,          // 等待就位時，多久找一次
+  playEveryMs: 350,         // 倒數和遊戲中，多久找一次
+  minScore: .5,             // 分數低於這個就當作沒找到
+  movingScore: .3,          // 有在動的話，門檻可以低一點
+  keepMs: 450,              // 找到後，多久內還算看得到
+};
+
+// 只給模擬模式（?sim=）用：依關節座標計數。真的鏡頭用 js/rubnet.js 的模型和 COUNT_RULE。
 export const COUNTER = {
   minHalfMs: 50,            // 單向最短時間；要小於 15 fps 的一格（67 ms），5 Hz 才追得到
   windowMs: 1_000,          // 估計方向和振幅用的時間窗
@@ -30,8 +42,5 @@ export const COUNTER = {
   relThreshold: 0.36,       // 遲滯門檻：最近振幅的比例
   minTwo: 0.13,             // 遲滯門檻下限（單位：手的大小）
   minOne: 0.16,
-  minFlow: 0.075,            // 3D 手靜止時振幅最多 0.066，小幅搓動約 0.127
-  rubGapMs: 200,            // 畫面流動短暫不像搓動時，容許多久
-  rubLookbackMs: 500,       // 確認是搓動後，往回採計多久（判斷本身要看一小段時間）
   jump: 1.2,                // 一格之間跳這麼多，視為配對錯誤
 };

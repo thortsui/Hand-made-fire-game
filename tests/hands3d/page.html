@@ -4,32 +4,30 @@ import { createStage, makePhase } from './hands3d.js';
 import { makeRandom } from '/js/sim.js';
 const stage = await createStage();
 document.body.append(stage.canvas); stage.canvas.style.width = '100%';
-const b64 = (f) => { let s = ''; for (const v of f) s += String.fromCharCode(Math.max(0, Math.min(255, Math.round(v)))); return btoa(s); };
 let detector, clock = 1000;
 
 // 離線逐格：畫一格 → 真的 HandLandmarker → 遊戲的 HandPipeline。時間用影格時間戳。
 window.runScenario = async (o) => {
-  const { HandDetector } = await import('/js/detector.js'), { HandPipeline } = await import('/js/pipeline.js');
+  const { HandDetector } = await import('/js/detector.js'), { HandPipeline } = await import('/js/pipeline.js'), { parseModel } = await import('/js/rubnet.js');
   detector ??= await HandDetector.create({});
-  const pipe = new HandPipeline(), random = makeRandom(o.seed), ph = makePhase(o);
+  const pipe = new HandPipeline(parseModel(await (await fetch('/models/rub.bin')).arrayBuffer())), random = makeRandom(o.seed), ph = makePhase(o);
   const step = 1000 / o.fps, warm = Math.round(o.fps * 1.2), n = Math.round(o.sec * o.fps);
   clock += 3000;
   const blank = document.createElement('canvas'); blank.width = stage.W; blank.height = stage.H; blank.getContext('2d').fillRect(0, 0, stage.W, stage.H);
   for (let i = 0; i < 4; i++) detector.detect(blank, clock += step);
-  const seen = [0, 0, 0], leaders = {}, frames = []; let ready = null;
+  const seen = [0, 0, 0]; let ready = null, spots = 0;
   for (let i = -warm; i < n; i++) {
     const s = i / o.fps + (random() - .5) * .004;
     stage.draw(o, s, ph.at, random);
     const t = clock += step, counting = i >= 0;
     const lm = detector.detect(stage.canvas, t);
     if (i === 0) pipe.startCounting();
-    const r0 = pipe.region, r = pipe.process(t, lm, stage.canvas, stage.W, stage.H, counting);
+    const r = pipe.process(t, lm, stage.canvas, stage.W, stage.H, counting, true);
     if (r.ready && ready == null) ready = Math.round((i + warm) * step);
-    if (counting) { seen[Math.min(2, lm.length)]++; leaders[r.stroke.source] = (leaders[r.stroke.source] ?? 0) + 1; }
-    frames.push({ t: +t.toFixed(1), c: counting, h: lm.map((q) => q.flatMap((p) => [+p.x.toFixed(4), +p.y.toFixed(4)])), rb: r0 !== pipe.region, g: r.gray ? b64(r.gray) : null });
+    if (counting) { seen[Math.min(2, lm.length)]++; if (r.spot) spots++; if (o.keep) (window.keep ??= []).push([Math.round(t), pipe.region && [pipe.region.x, pipe.region.y, pipe.region.size].map((v) => +v.toFixed(2)), +pipe.out?.p.toFixed(3), +pipe.out?.rate.toFixed(2), +Math.hypot(pipe.out?.sin, pipe.out?.cos).toFixed(2), +pipe.out?.dt.toFixed(3), +pipe.counter.total.toFixed(2)]); if (o.keep && window.keep.length === 60) window.patch = pipe.patch.canvas.toDataURL(); }
     if (i % 10 === 0) await new Promise((k) => setTimeout(k));
   }
-  return { name: o.name, truth: ph.total, count: pipe.counter.halfStrokes / 2, seen: seen.map((v) => v / n), leaders, ready, delegate: detector.delegate, frames };
+  return { name: o.name, truth: ph.total, count: +pipe.counter.total.toFixed(1), seen: seen.map((v) => v / n), spots: spots / n, ready, delegate: detector.delegate };
 };
 window.preview = (o, s) => stage.draw(o, s, makePhase(o).at, makeRandom(1));
 

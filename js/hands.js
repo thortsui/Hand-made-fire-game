@@ -120,8 +120,8 @@ export class ReadyGate {
     this.kind = null; this.hint = 'none'; this.progress = 0;
   }
 
-  /** @param frame HandTracks.update 的結果 @returns {boolean} */
-  update(t, frame) {
+  /** @param frame HandTracks.update 的結果 @param spot 找到的合掌位置（{score, size}），沒有就是 null @returns {boolean} */
+  update(t, frame, spot = null) {
     let kind = null;
     this.hint = 'none';
     if (frame.pair) {
@@ -135,6 +135,12 @@ export class ReadyGate {
       else { kind = 'one'; this.hint = 'one'; }
     }
 
+    // MediaPipe 看不清楚時，改信自己訓練的合掌偵測
+    if (kind !== 'two' && spot && spot.score >= READY.spotScore) {
+      if (spot.size < READY.minSize * .75) { kind = null; this.hint = 'far'; }   // 指尖朝鏡頭時，畫面上的手比較短
+      else { kind = 'spot'; }
+    }
+
     if (kind) {
       if (this.since == null || t - this.lastOk > READY.gapMs) this.since = t;
       this.lastOk = t;
@@ -144,7 +150,7 @@ export class ReadyGate {
     }
     if (this.since == null) { this.progress = 0; return false; }
 
-    const need = this.kind === 'two' ? READY.twoHandsMs
+    const need = this.kind === 'two' ? READY.twoHandsMs : this.kind === 'spot' ? READY.spotMs
       : t - this.lastPair < 3000 ? READY.oneHandRecentMs : READY.oneHandMs;
     this.progress = Math.min(1, (t - this.since) / need);
     if (this.progress > 0.15) this.hint = 'hold';

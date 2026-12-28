@@ -63,4 +63,13 @@ export const holdout = [
   s('一起前後平移 3 Hz、近 0.45 m', { mode: 'shift', dir: 'z', hz: 3, dist: .45, seed: 65 }),
   s('一起小幅上下晃 3 Hz（±1.5 cm）', { mode: 'shift', dir: 'y', hz: 3, amp: .015, seed: 66 }),
 ];
-export const all = { tune, tune2, holdout };
+const D2 = { hz: 3, fps: 30, sec: 10, tilt: 0, amp: .03, yaw: 0, pitch: 0, dist: .6, mode: 'rub', dir: 'finger', stick: false, light: 1, seed: 1 };
+const s2 = (name, o) => ({ ...D2, name, ...o });
+export const front = [
+ ...[1,2,3,4,5].flatMap(hz=>[30,15].map(fps=>s2(`${hz}Hz ${fps}fps`,{hz,fps,seed:hz*10+fps}))),
+ s2('3Hz near .4',{dist:.4}), s2('3Hz far .9',{dist:.9}), s2('3Hz small 1.5cm',{amp:.015}),
+ s2('3Hz yaw30',{yaw:30}), s2('3Hz yaw-20',{yaw:-20}), s2('3Hz pitch30',{pitch:30}), s2('3Hz pitch-20',{pitch:-20}), s2('3Hz tilt25',{tilt:25}), s2('3Hz tilt-20',{tilt:-20}),
+ s2('3Hz dark',{light:.4}), s2('still',{mode:'still'}), s2('shift z 2Hz',{mode:'shift',dir:'z',hz:2,amp:.04}), s2('shift x 2Hz',{mode:'shift',dir:'x',hz:2,amp:.04}),
+];
+
+export const all = { tune, tune2, holdout, front };

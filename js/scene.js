@@ -65,6 +65,11 @@ export class Scene {
       const n = hs.length;
       goal = { x: x / n, y: y / n, s: clamp(r / n, unit * .2, unit * .6) };
       this.screenHands = hs; seen = true; this.unseen = 0;
+    } else if (v.spot) {      // 沒有關節座標，但找得到合掌的位置：木棍還是跟著手
+      const p = this.toScreen({ x: v.spot.x / v.aspect, y: v.spot.y }, v.aspect), one = this.toScreen({ x: 0, y: 1 }, v.aspect).y - this.toScreen({ x: 0, y: 0 }, v.aspect).y;
+      goal = { x: p.x, y: p.y, s: clamp(v.spot.size * one * 1.1, unit * .2, unit * .6) };
+      seen = true; this.unseen = (this.unseen ?? 9) + dt;
+      if (this.unseen > .25) this.screenHands = null;
     } else {
       this.unseen = (this.unseen ?? 9) + dt;
       if (this.unseen < 1.5 && this.anchorGoal) goal = this.anchorGoal;
@@ -81,6 +86,7 @@ export class Scene {
    * @param v.heat  0～1
    * @param v.since 這個階段過了幾秒
    * @param v.home  沒看到手時木棍的位置（畫面比例）
+   * @param v.spot  找到的合掌位置（沒有關節座標時用）
    */
   render(dt, v) {
     const { g, w, h, fx } = this;
