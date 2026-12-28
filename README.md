@@ -84,4 +84,4 @@ MediaPipe Tasks Vision 0.10.35 與 HandLandmarker 模型（Apache-2.0）、Noto 
 
 ## 修改紀錄（由 Claude 協助修改）
 
-- 2026-12-28：第一版。完成鏡頭偵測、搓動計數、倒數與 10 秒回合、起火與下雨結果、個人最佳、各種鏡頭錯誤提示、電腦與手機版面、單元測試、瀏覽器測試和 3D 手測試。只在本機開過 <http://localhost:8123/> 同一套程式，沒有線上連結。
+- 2026-12-28：第一版。完成鏡頭偵測、搓動計數、倒數與 10 秒回合、起火與下雨結果、個人最佳、各種鏡頭錯誤提示、電腦與手機版面、單元測試、瀏覽器測試和 3D 手測試。同日上線到 GitHub Pages，已確認 <https://thortsui.github.io/Hand-made-fire-game/> 能開、檔案和本機一致。真人搓動、真手機和 Safari、Firefox 還沒測。
