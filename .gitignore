@@ -1,0 +1,23 @@
+# 金鑰、個人設定
+.env
+.env.*
+*.pem
+*.key
+.claude/settings.local.json
+
+# 快取、暫存、測試輸出
+node_modules/
+__pycache__/
+.playwright-mcp/
+playwright-report/
+test-results/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# 3D 手部測試用的模型和渲染影像不公開
+*.glb
+*.mp4
+*.webm
+*.y4m

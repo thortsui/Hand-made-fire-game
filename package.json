@@ -1,0 +1,10 @@
+{
+  "name": "hand-made-fire-game",
+  "private": true,
+  "type": "module",
+  "description": "鑽木取火：用鏡頭偵測雙手搓木棍的網頁遊戲（純靜態，不需建置）",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test --test-reporter=spec tests/*.test.mjs"
+  }
+}

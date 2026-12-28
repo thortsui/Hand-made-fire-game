@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- 只允許連到本站：鏡頭影像和分數不可能被送出去 -->
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'self'; form-action 'none'; object-src 'none'; base-uri 'none'">
+  <title>鑽木取火</title>
+  <meta name="description" content="對著鏡頭搓動雙手，10 秒內把木棍搓到起火。">
+  <meta name="theme-color" content="#15100c">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="vendor/fonts/NotoSerifTC-Black-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-panel="start">
+  <video id="cam" playsinline muted aria-hidden="true"></video>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="shade" aria-hidden="true"></div>
+
+  <section id="hud" hidden aria-label="遊戲狀態">
+    <div class="stat stat-time"><b id="time">10.0</b><span>秒</span></div>
+    <div class="stat stat-count"><b id="count">0</b><span>下</span></div>
+    <div id="gauge" role="meter" aria-label="木棍溫度" aria-valuemin="25" aria-valuemax="400" aria-valuenow="25">
+      <div id="tempFill"><i></i></div>
+      <span id="temp">25°C</span>
+    </div>
+    <p id="big" aria-live="assertive"></p>
+    <p id="hint" aria-live="polite"></p>
+    <button id="close" type="button">關閉鏡頭</button>
+  </section>
+
+  <main>
+    <section id="start" class="panel">
+      <h1>鑽木取火</h1>
+      <p class="lead">對著鏡頭搓雙手，10 秒內把木棍搓到起火。</p>
+      <ol>
+        <li>裝置放穩，雙手舉到鏡頭前</li>
+        <li>合掌夾住木棍，數 3、2、1 自動開始</li>
+        <li>前後快搓約 30 個來回，中間別停</li>
+      </ol>
+      <button id="open" class="go" type="button">開啟鏡頭</button>
+      <p id="startBest" class="best"></p>
+      <p class="fine">鏡頭影像只在這台裝置上處理，不會錄影也不會上傳。最佳紀錄只存在這個瀏覽器。</p>
+    </section>
+
+    <section id="loading" class="panel" hidden>
+      <h2>準備中</h2>
+      <p id="loadText" role="status">等待鏡頭權限</p>
+      <div class="bar"><i id="loadBar"></i></div>
+      <p class="fine">瀏覽器詢問時請按「允許」。第一次要下載約 19 MB。</p>
+    </section>
+
+    <section id="error" class="panel" role="alert" hidden>
+      <h2 id="errTitle"></h2>
+      <p id="errText" class="lead"></p>
+      <button id="retryCam" class="go" type="button">再試一次</button>
+    </section>
+
+    <section id="result" class="panel" aria-live="polite" hidden>
+      <h2 id="resTitle"></h2>
+      <p class="score"><b id="resMain"></b><span id="resUnit"></span></p>
+      <p id="resRounds" class="lead"></p>
+      <p id="resNote"></p>
+      <p id="resBest" class="best"></p>
+      <button id="again" class="go" type="button"></button>
+    </section>
+  </main>
+
+  <p id="notice" role="status" hidden></p>
+  <p class="sim-tag">模擬模式：沒有使用鏡頭</p>
+  <noscript><p class="noscript">這個遊戲需要開啟 JavaScript。</p></noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
