@@ -20,6 +20,15 @@
 
 光線亮、手離鏡頭約 40～100 公分、正對鏡頭，最容易偵測。
 
+## 加入主畫面
+
+加到手機主畫面後，會有自己的圖示，點開就是全螢幕，沒有網址列。
+
+- **iPhone（Safari）**：打開上面的網址 → 分享 → 「加入主畫面」→ 「加入」。
+- **Android（Chrome）**：打開上面的網址 → 右上角「⋮」→ 「加到主畫面」或「安裝應用程式」。
+
+還是要連網才能玩。iPhone 從主畫面開啟時，最佳紀錄和 Safari 裡的是分開的，鏡頭權限也可能要再允許一次。
+
 ## 在本機開
 
 需要 Node.js，不用安裝套件、不用建置：
@@ -55,6 +64,8 @@ node tools/serve.mjs
 | `js/scene.js`、`js/effects.js`、`js/ui.js` | 木棍木板、粒子、文字面板 |
 | `js/audio.js` | 音效，全部即時合成，沒有外部音檔 |
 | `js/sim.js` | 合成的手（測試與模擬模式） |
+| `manifest.webmanifest` | 加入主畫面的名稱、圖示、開啟方式 |
+| `icons/` | 主畫面圖示；`icon.svg` 是原稿，改完用 `TOOLS=… node icons/build.mjs` 重新輸出 PNG |
 
 ### 怎麼算「一下」
 
@@ -90,3 +101,4 @@ MediaPipe Tasks Vision 0.10.35 與 HandLandmarker 模型（Apache-2.0）、Noto 
 
 - 2026-12-28：第一版。完成鏡頭偵測、搓動計數、倒數與 10 秒回合、起火與下雨結果、個人最佳、各種鏡頭錯誤提示、電腦與手機版面、單元測試、瀏覽器測試和 3D 手測試。同日上線到 GitHub Pages，已確認 <https://thortsui.github.io/Hand-made-fire-game/> 能開、檔案和本機一致。真人搓動、真手機和 Safari、Firefox 還沒測。
 - 2026-12-28：加上音效（倒數、搓木、起火、下雨）和靜音按鈕，全部即時合成、沒有外部音檔；計數、難度、手部偵測沒有改。單元測試和 Chromium 瀏覽器測試通過。同日上線，已確認 <https://thortsui.github.io/Hand-made-fire-game/> 能開、有聲音。沒有真人聽過，真手機和 Safari、Firefox 沒測。
+- 2026-12-28：加上「加入主畫面」用的圖示和全螢幕開啟設定，分頁小圖示換成同系列；瀏海和底部橫條不會擋到計時、次數和按鈕。計數、難度、偵測、音效沒有改。單元測試和 Chromium 測試通過，真手機加入主畫面未測。同日上線。

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- 圖示原稿。改完執行 icons/build.mjs 重新輸出 PNG。art 群組是主體，maskable 版由腳本把它縮小放進安全區。 -->
+  <defs>
+    <radialGradient id="bg" gradientUnits="userSpaceOnUse" cx="256" cy="336" r="350">
+      <stop offset="0" stop-color="#7a3510"/><stop offset=".3" stop-color="#4f260f"/><stop offset=".62" stop-color="#28160c"/><stop offset="1" stop-color="#15100c"/>
+    </radialGradient>
+    <radialGradient id="halo"><stop offset="0" stop-color="#ff9a35" stop-opacity=".75"/><stop offset=".45" stop-color="#f2691b" stop-opacity=".3"/><stop offset="1" stop-color="#f2691b" stop-opacity="0"/></radialGradient>
+    <linearGradient id="stick" x1="0" x2="1">
+      <stop offset="0" stop-color="#6b4225"/><stop offset=".26" stop-color="#b87d49"/><stop offset=".45" stop-color="#e6b679"/><stop offset=".7" stop-color="#9a6438"/><stop offset="1" stop-color="#5a361e"/>
+    </linearGradient>
+    <linearGradient id="heat" gradientUnits="userSpaceOnUse" x1="0" y1="398" x2="0" y2="196">
+      <stop offset="0" stop-color="#160a05"/><stop offset=".45" stop-color="#2a1108" stop-opacity=".85"/><stop offset=".72" stop-color="#8a2a0a" stop-opacity=".5"/><stop offset="1" stop-color="#f2691b" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="top" x1="0" x2="1"><stop offset="0" stop-color="#8c5932"/><stop offset=".5" stop-color="#d79c60"/><stop offset="1" stop-color="#835230"/></linearGradient>
+    <linearGradient id="front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5730"/><stop offset="1" stop-color="#432715"/></linearGradient>
+    <radialGradient id="lit" gradientUnits="userSpaceOnUse" cx="256" cy="396" r="180" gradientTransform="matrix(1 0 0 .42 0 230)">
+      <stop offset="0" stop-color="#ffd98a" stop-opacity=".95"/><stop offset=".4" stop-color="#ff8a2a" stop-opacity=".5"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="f1" gradientUnits="userSpaceOnUse" x1="0" y1="412" x2="0" y2="140"><stop offset="0" stop-color="#ff8a22"/><stop offset=".5" stop-color="#f2601a"/><stop offset="1" stop-color="#c8330c"/></linearGradient>
+    <linearGradient id="f2" gradientUnits="userSpaceOnUse" x1="0" y1="412" x2="0" y2="205"><stop offset="0" stop-color="#ffc45c"/><stop offset=".55" stop-color="#ff9a30"/><stop offset="1" stop-color="#f5701c"/></linearGradient>
+    <linearGradient id="f3" gradientUnits="userSpaceOnUse" x1="0" y1="412" x2="0" y2="262"><stop offset="0" stop-color="#fff3cd"/><stop offset=".5" stop-color="#ffd778"/><stop offset="1" stop-color="#ffae3c"/></linearGradient>
+    <radialGradient id="core"><stop offset="0" stop-color="#fffbe8"/><stop offset=".5" stop-color="#fff0bd" stop-opacity=".8"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient>
+    <filter id="soft" x="-30%" y="-150%" width="160%" height="400%"><feGaussianBlur stdDeviation="12"/></filter>
+    <clipPath id="stickClip"><path d="M231 82Q232 64 256 64Q280 64 281 82L279 380Q274 400 256 402Q238 400 233 380Z"/></clipPath>
+    <clipPath id="topClip"><path d="M84 376H428L450 418H62Z"/></clipPath>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#bg)"/>
+
+  <g id="art">
+    <circle cx="256" cy="320" r="215" fill="url(#halo)"/>
+
+    <!-- 木板 -->
+    <ellipse cx="256" cy="464" rx="200" ry="15" fill="#0a0604" opacity=".6" filter="url(#soft)"/>
+    <path d="M62 418H450L445 460Q444 464 440 464L73 462Q68 462 67 457Z" fill="url(#front)"/>
+    <path d="M84 376H428L450 418H62Z" fill="url(#top)"/>
+    <g clip-path="url(#topClip)" fill="none" stroke="#5a3218" stroke-width="3" opacity=".6">
+      <path d="M60 386C150 382 190 392 256 387S390 383 460 388"/><path d="M60 397C130 402 200 393 270 399S400 402 460 396"/><path d="M60 409C160 404 220 413 300 408S410 407 460 411"/>
+    </g>
+    <g fill="none" stroke="#2c180c" stroke-width="3" stroke-linecap="round" opacity=".6"><path d="M80 433C140 429 170 437 214 433"/><path d="M300 446C350 441 390 448 432 443"/><path d="M86 450C120 446 150 451 178 449"/><path d="M322 431C360 434 400 429 438 432"/></g>
+    <path d="M84 376H428L450 418H62Z" fill="url(#lit)"/>
+    <path d="M62 418H450" stroke="#ffdca0" stroke-width="3" opacity=".75"/>
+    <path d="M62 418H450L445 460Q444 464 440 464L73 462Q68 462 67 457Z" fill="url(#lit)" opacity=".5"/>
+
+    <!-- 後層火焰 -->
+    <path d="M256 412C190 412 134 380 134 324C134 290 152 270 148 230C170 244 180 262 183 280C196 244 176 200 206 142C208 188 240 206 256 240C268 216 300 206 306 166C326 206 322 244 329 276C336 262 348 250 366 238C358 276 378 292 378 326C378 380 322 412 256 412Z" fill="#ff7a1e" opacity=".6" filter="url(#soft)"/>
+    <path d="M256 412C190 412 134 380 134 324C134 290 152 270 148 230C170 244 180 262 183 280C196 244 176 200 206 142C208 188 240 206 256 240C268 216 300 206 306 166C326 206 322 244 329 276C336 262 348 250 366 238C358 276 378 292 378 326C378 380 322 412 256 412Z" fill="url(#f1)"/>
+    <path d="M256 412C204 412 160 386 160 340C160 312 176 300 176 274C190 284 197 296 199 310C212 282 198 250 214 210C220 244 246 262 258 290C270 268 294 256 298 222C314 252 308 284 314 306C322 296 330 288 342 282C338 306 352 318 352 342C352 388 308 412 256 412Z" fill="url(#f2)"/>
+
+    <!-- 木棍 -->
+    <g clip-path="url(#stickClip)">
+      <rect x="230" y="60" width="52" height="344" fill="url(#stick)"/>
+      <g fill="none" stroke-linecap="round"><path d="M243 150V236M266 84V96M270 176V262M255 200V300" stroke="#4a2812" stroke-width="4" opacity=".65"/><path d="M250 146V196M262 220V280" stroke="#ffe2b0" stroke-width="3" opacity=".6"/></g>
+      <ellipse cx="256" cy="72" rx="23" ry="8" fill="#edc48c"/><ellipse cx="256" cy="72" rx="11" ry="3.6" fill="none" stroke="#9a6438" stroke-width="2.5"/>
+      <rect x="230" y="102" width="52" height="34" fill="#4a2417"/>
+      <path d="M228 112L240 102H249L228 122ZM228 134L262 102H271L236 136H228ZM250 136L284 104V113L260 136ZM272 136L284 124V134Z" fill="#e2965a"/>
+      <rect x="230" y="190" width="52" height="214" fill="url(#heat)"/>
+    </g>
+
+    <!-- 前層火焰 -->
+    <path d="M256 414C212 414 184 394 184 360C184 334 202 324 202 298C216 308 223 320 225 332C238 312 232 288 250 258C254 290 284 302 287 330C293 320 300 312 312 306C308 328 328 338 328 362C328 396 300 414 256 414Z" fill="url(#f3)"/>
+    <ellipse cx="256" cy="382" rx="50" ry="32" fill="url(#core)"/>
+
+    <!-- 火星 -->
+    <g fill="#ffc45c"><circle cx="160" cy="176" r="6"/><circle cx="350" cy="190" r="6.5"/><circle cx="328" cy="126" r="4.5"/><circle cx="186" cy="112" r="4"/><circle cx="384" cy="150" r="3.5"/></g>
+  </g>
+</svg>
