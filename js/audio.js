@@ -38,7 +38,7 @@ export class Sound {
   /** 真的在出聲（iOS 還有 interrupted 狀態，所以只認 running） */
   get awake() { return this.ctx?.state === 'running'; }
 
-  #forget() { this.count = null; this.rubbing = null; this.rubT = this.strokeAt = -1e9; this.hold = 700; }
+  #forget() { this.count = null; this.rubbing = null; this.fireplace = null; this.rubT = this.strokeAt = -1e9; this.hold = 700; }
 
   #safe(work) {
     if (this.broken) return;
@@ -229,6 +229,29 @@ export class Sound {
       this.#loop(v, this.buffers.drops, t).connect(this.#gain(v, .5)).connect(level);
     });
   }
+
+  // —— 多人模式 ——
+
+  /** 樹幹上的火：level 0～1，跟著場上的火變大變小。沒叫過就不會有聲音 */
+  blaze(level) {
+    this.#safe(() => {
+      if (!this.ctx || this.hidden) return;
+      if (!this.fireplace) {
+        if (level < .02) return;
+        const v = this.#voice(true), t = this.ctx.currentTime, gain = this.#gain(v, 0);
+        this.#loop(v, this.buffers.noise, t).connect(this.#filter(v, 'lowpass', 300, .5)).connect(this.#gain(v, .7)).connect(gain);
+        this.#loop(v, this.buffers.fire, t).connect(this.#gain(v, .45)).connect(gain); gain.connect(v.out);
+        this.fireplace = gain.gain;
+      }
+      this.fireplace.setTargetAtTime(clamp(level, 0, 1) * .8, this.ctx.currentTime, .25);
+    });
+  }
+
+  /** 被擠開：木頭相撞的悶響 */
+  bump() { this.#knock([[165, .32]], .12); }
+
+  /** 有人獲勝：三個往上的木琴音 */
+  win() { [523, 659, 880].forEach((f, i) => setTimeout(() => this.#knock([[f, .24], [f * 2, .06]], .5), i * 130)); }
 
   // —— 節點 ——
 

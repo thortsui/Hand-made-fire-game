@@ -1,0 +1,102 @@
+/* 多人頁專用，疊在 style.css 上面 */
+@font-face {
+  font-family: 'Fire Serif Multi';
+  src: url('../vendor/fonts/NotoSerifTC-Black-multi.woff2') format('woff2');
+  font-weight: 900; font-display: swap;
+}
+.multi { --display: 'Fire Serif Multi', 'Noto Serif TC', 'Songti TC', serif; }
+body.multi[data-panel='join'] { background: radial-gradient(90vmax 60vmax at 70% 86%, #4a2410 0, #26150c 42%, var(--char) 78%); }
+body.multi[data-panel='join'] .shade { background: linear-gradient(90deg, rgba(21,16,12,.94) 34%, rgba(21,16,12,0) 62%); }
+body.multi[data-panel='wait'] .shade { background: rgba(21,16,12,.66); }
+body.multi[data-panel='game'] .shade { background: linear-gradient(rgba(21,16,12,.72), rgba(21,16,12,0) 32%, rgba(21,16,12,0) 58%, rgba(21,16,12,.72)); }
+
+/* —— 加入 —— */
+.multi h1 { font-size: clamp(52px, 10vmin, 96px); }
+#joinForm { display: grid; gap: 8px; width: 100%; max-width: 340px; }
+#joinForm label { font-size: .9rem; color: var(--dim); }
+.multi input {
+  font: 500 1.15rem/1.2 var(--body); width: 100%; min-width: 0; padding: 12px 14px; color: var(--bone);
+  background: rgba(21,16,12,.7); border: 1px solid rgba(246,232,207,.45); border-radius: 6px;
+}
+.multi input::placeholder { color: #a08f74; }
+#code { letter-spacing: .12em; font-variant-numeric: tabular-nums; }
+.row { display: flex; gap: 10px; }
+.second {
+  font: 700 1rem/1 var(--body); color: var(--bone); background: rgba(60,34,18,.9); border: 1px solid var(--flame); border-radius: 6px;
+  padding: 14px 20px; cursor: pointer; white-space: nowrap;
+}
+.second:hover { background: #5b3719; }
+.go:disabled { color: #cbb898; background: #4a3626; box-shadow: 0 5px 0 #2b1d13; cursor: default; }
+.warn { color: #ffb08a; font-weight: 700; } .warn:empty, #camState:empty, #waitNote:empty { display: none; }
+.back { color: var(--flame); padding: 6px 0; }
+
+/* —— 等候室 —— */
+.invite { display: flex; gap: 16px; align-items: center; }
+.invite canvas { width: 148px; height: 148px; border-radius: 6px; image-rendering: pixelated; flex: none; }
+.invite div { display: grid; gap: 6px; justify-items: start; }
+.invite span { font-size: .9rem; color: var(--dim); }
+#roomCode { font: 900 clamp(34px, 6vmin, 46px)/1 var(--display); letter-spacing: .06em; font-variant-numeric: tabular-nums; color: var(--flame); }
+#people, #ranks, #resList { list-style: none; padding: 0; }
+#people { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; width: 100%; }
+#people li { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 32px; margin: 0; }
+.multi .panel :is(#people, #resList) li::before { content: none; }
+.chip { width: 14px; height: 14px; border-radius: 3px; background: var(--c); flex: none; }
+.nick { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#people .who { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+#people small { color: var(--dim); white-space: nowrap; font-size: .8rem; } #people small:empty { display: none; }
+#people .off { opacity: .5; }
+#people button { font: 500 1.3rem/1 var(--body); color: var(--dim); background: none; border: 0; padding: 5px 12px; cursor: pointer; margin-left: auto; white-space: nowrap; }
+#people button.sure { font-size: .85rem; padding: 9px 4px; color: var(--flame); text-decoration: underline; }
+
+/* —— 遊戲中 —— */
+#mine { position: absolute; left: max(var(--pad), var(--sl)); top: calc(max(var(--pad) * .6, var(--st)) + clamp(54px, 11.5vmin, 106px)); display: flex; align-items: baseline; gap: 5px; font-variant-numeric: tabular-nums; }
+#mine b { font-size: 1.5rem; color: var(--flame); } #mine span { font-size: .85rem; margin-right: 10px; }
+#ranks { position: absolute; right: max(var(--pad), var(--sr)); top: max(calc(var(--pad) * .6), var(--st)); width: min(240px, 42vw); display: grid; gap: 3px; }
+#ranks li { display: grid; grid-template-columns: 1.3em 1fr auto; gap: 6px; align-items: center; font-size: .95rem; line-height: 1.35; padding: 1px 8px; border-radius: 4px; position: relative; background: rgba(21,16,12,.5); border-left: 4px solid var(--c); font-variant-numeric: tabular-nums; }
+#ranks li.me { background: rgba(122,58,18,.85); font-weight: 700; } #ranks li.off { opacity: .55; }
+.multi #big { top: 2.5%; width: fit-content; margin-inline: auto; font-size: clamp(72px, 21vmin, 170px); }      /* 放在上方中間，不蓋住暱稱和名次 */
+.multi #hint { bottom: max(calc(var(--pad) + 2px), var(--sb)); font-size: clamp(16px, 2.6vmin, 22px); max-width: calc(100vw - 2 * var(--pad) - 250px); }
+#quit { position: fixed; z-index: 5; right: max(var(--pad), var(--sr)); bottom: max(var(--pad), var(--sb)); height: 45px; padding: 0 16px; font: 500 .95rem/1 var(--body); color: var(--bone); background: rgba(21,16,12,.6); border: 1px solid rgba(246,232,207,.4); border-radius: 6px; cursor: pointer; }
+body.multi:is([data-panel='game'], [data-panel='result'], [data-panel='wait']) #mute { right: calc(max(var(--pad), var(--sr)) + 76px); }
+
+/* —— 結果 —— */
+.multi #result { border-color: var(--flame); max-height: calc(100dvh - var(--st) - var(--sb) - 24px); }
+.multi #result h2 { color: var(--flame); overflow-wrap: anywhere; }
+#resList { display: grid; gap: 4px; width: 100%; }
+#resList li { display: grid; grid-template-columns: 2em 14px 1fr auto; gap: 8px; align-items: center; margin: 0; font-variant-numeric: tabular-nums; }
+#resList li.me { font-weight: 700; color: var(--flame); } #resList small { color: var(--dim); font-weight: 400; }
+
+#hold { position: fixed; z-index: 6; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 24px; text-align: center; background: rgba(21,16,12,.78); }
+#hold b { font: 900 clamp(80px, 22vmin, 180px)/1 var(--display); color: var(--flame); } #hold p { font-size: 1.2rem; }
+
+@media (orientation: portrait) {
+  body.multi[data-panel='join'] { background: radial-gradient(90vmax 46vmax at 50% 20%, #4a2410 0, #26150c 48%, var(--char) 82%); }
+  body.multi[data-panel='join'] .shade { background: linear-gradient(rgba(21,16,12,0) 34%, rgba(21,16,12,.9) 46%); }
+  .multi .panel { max-height: calc(100dvh - var(--st) - var(--sb) - 90px); }
+  body.multi[data-panel='join'] #mute { bottom: auto; top: max(var(--pad), var(--st)); }
+  body.multi[data-panel='wait'] #mute, body.multi[data-panel='wait'] #quit { bottom: auto; top: max(var(--pad), var(--st)); }
+  .multi #hint { bottom: calc(max(var(--pad), var(--sb)) + 58px); max-width: calc(100vw - 2 * var(--pad)); }
+  .multi #mine { top: calc(max(var(--pad) * .6, var(--st)) + clamp(56px, 13vmin, 116px)); flex-wrap: wrap; width: 46vw; }
+  #ranks li { font-size: .85rem; }
+  .multi #big { top: 25.5%; font-size: clamp(72px, 24vmin, 170px); }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  body.multi[data-panel='join'] .shade { background: linear-gradient(90deg, rgba(21,16,12,.94) 62%, rgba(21,16,12,.2) 76%); }
+  .multi h1 { font-size: 40px; } .multi h2 { font-size: 28px; }
+  body.multi[data-panel='join'] .panel { width: min(520px, 66vw); gap: 5px; }
+  #joinForm { grid-template-columns: 1fr 1fr; max-width: none; gap: 4px 14px; align-items: end; }
+  #joinForm label[for='name'] { grid-area: 1 / 1; } #joinForm label[for='code'] { grid-area: 1 / 2; }
+  #name { grid-area: 2 / 1; } #joinForm .row { grid-area: 2 / 2; } #create { grid-area: 3 / 1 / 4 / 3; justify-self: start; }
+  .multi input, .multi .second { padding: 10px 12px; }
+  body.multi[data-panel='wait'] .panel { width: calc(100vw - 2 * max(var(--pad), var(--sl))); display: grid; grid-template-columns: auto 1fr; column-gap: 26px; align-content: start; justify-items: start; }
+  #waitTitle { grid-area: 1 / 1; } .invite { grid-area: 2 / 1 / 6 / 2; align-self: start; } .invite canvas { width: 128px; height: 128px; }
+  body.multi[data-panel='wait'] .panel > :not(#waitTitle, .invite) { grid-column: 2; } #people { grid-row: 1 / 3; }
+  body.multi[data-panel='wait'] .panel .fine { grid-column: 1 / 3; max-width: calc(100% - 170px); }
+  .multi #mine { top: calc(max(var(--pad) * .6, var(--st)) + 50px); } #mine b { font-size: 1.2rem; }
+  .multi #big { font-size: 76px; }
+  #ranks .far { display: none; }      /* 高度不夠：只列前三名和自己，其他人的火力看木棍上的數字 */
+  #ranks { width: 190px; gap: 2px; } #ranks li { font-size: .78rem; line-height: 1.2; }
+  #people .who { flex-direction: row; align-items: baseline; gap: 8px; }
+  .multi #result { width: min(330px, 44vw); gap: 4px; } #resList { gap: 0; }
+  .multi #hint { font-size: 15px; bottom: 8px; padding: 4px 12px; }
+}

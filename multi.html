@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- 多人頁：除了本站，只准連 PeerJS 的配對服務（交換連線資訊）。單人頁 index.html 完全不對外連線 -->
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; form-action 'none'; object-src 'none'; base-uri 'none'">
+  <meta name="referrer" content="origin">
+  <title>多人鑽木取火</title>
+  <meta name="description" content="大家在同一根樹幹上鑽木取火，45 秒後火最大的人獲勝。">
+  <meta name="theme-color" content="#15100c">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="鑽木取火">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/multi.css">
+</head>
+<body class="multi" data-panel="join">
+  <video id="cam" playsinline muted aria-hidden="true"></video>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="shade" aria-hidden="true"></div>
+
+  <section id="hud" hidden aria-label="遊戲狀態">
+    <div class="stat stat-time"><b id="time">45</b><span>秒</span></div>
+    <p id="mine"><b id="fire">0</b><span>火力</span><b id="here">25°C</b><span>這裡的溫度</span></p>
+    <ol id="ranks" aria-label="即時名次"></ol>
+    <p id="big" aria-live="assertive"></p>
+    <p id="hint" aria-live="polite"></p>
+  </section>
+
+  <button id="quit" type="button" hidden>離開</button>
+  <button id="mute" type="button" aria-label="靜音" title="靜音" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path class="body" d="M3 9.2h4L12.4 5v14L7 14.8H3z"/>
+      <path class="on" d="M15.6 9.2a4 4 0 0 1 0 5.6M18.4 6.6a7.6 7.6 0 0 1 0 10.8"/>
+      <path class="off" d="M15.6 8.7l6.6 6.6M22.2 8.7l-6.6 6.6"/>
+    </svg>
+  </button>
+
+  <main>
+    <section id="join" class="panel">
+      <h1>多人鑽木</h1>
+      <p class="lead">同一根樹幹，45 秒燒光。最後火最大的人獲勝。</p>
+      <form id="joinForm" autocomplete="off">
+        <label for="name">暱稱</label>
+        <input id="name" maxlength="16" placeholder="1～8 個字" enterkeyhint="done">
+        <button id="create" class="go" type="button">建立房間</button>
+        <label for="code">有房號的話</label>
+        <div class="row"><input id="code" inputmode="numeric" maxlength="6" placeholder="6 位數字" enterkeyhint="go"><button id="enter" class="second" type="submit">加入</button></div>
+      </form>
+      <p id="joinError" class="warn" role="alert"></p>
+      <p class="fine">鏡頭畫面不會傳出去，只傳暱稱、手的左右位置、搓動次數和分數。連線時同房的人可能看得到你的 IP 位址。</p>
+      <a class="back" href="./">回單人模式</a>
+    </section>
+
+    <section id="wait" class="panel" hidden>
+      <h2 id="waitTitle">等候室</h2>
+      <div class="invite" id="invite">
+        <canvas id="qr" role="img" aria-label="加入房間的 QR Code"></canvas>
+        <div><span>房號</span><b id="roomCode"></b><button id="share" class="second" type="button">複製連結</button></div>
+      </div>
+      <ul id="people" aria-label="房間裡的人"></ul>
+      <p id="camState" role="status"></p>
+      <button id="retryCam" class="second" type="button" hidden>重新開啟鏡頭</button>
+      <button id="begin" class="go" type="button" hidden>開始</button>
+      <p id="waitNote" class="lead" role="status"></p>
+      <p class="fine">合掌搓動讓木棍生熱，手往左右移就換位置，也能把別人擠開。溫度留在樹幹上，不會跟著你走。</p>
+    </section>
+
+    <section id="result" class="panel" aria-live="polite" hidden>
+      <h2 id="resTitle"></h2>
+      <ol id="resList"></ol>
+      <p id="resNote"></p>
+      <button id="again" class="go" type="button">再來一局</button>
+      <button id="toLobby" class="second" type="button">回等候室</button>
+    </section>
+  </main>
+
+  <div id="hold" role="alert" hidden><b id="holdLeft"></b><p id="holdText"></p></div>
+  <p id="notice" role="status" hidden></p>
+  <p class="sim-tag">模擬模式：沒有使用鏡頭</p>
+  <noscript><p class="noscript">這個遊戲需要開啟 JavaScript。</p></noscript>
+  <script type="module" src="js/multi/main.js"></script>
+</body>
+</html>

@@ -4,7 +4,7 @@ import { GAME } from './config.js';
 
 const $ = (id) => document.getElementById(id);
 
-const ERRORS = {
+export const ERRORS = {
   denied: ['沒有鏡頭權限', '請點網址列的鏡頭或鎖頭圖示，把鏡頭改成「允許」，再按下面的按鈕。手機也要在系統設定裡允許瀏覽器使用相機。'],
   missing: ['找不到鏡頭', '這台裝置沒有可用的鏡頭。請接上鏡頭，或改用手機開啟。'],
   busy: ['鏡頭被其他程式用掉了', '請關掉視訊會議、相機或其他用到鏡頭的分頁，再試一次。'],

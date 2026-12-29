@@ -4,13 +4,13 @@
 
 ### 👉 **[https://thortsui.github.io/Hand-made-fire-game/](https://thortsui.github.io/Hand-made-fire-game/)** 👈
 
-用電腦或手機瀏覽器打開，按「開啟鏡頭」並允許使用鏡頭就能玩。
+用電腦或手機瀏覽器打開，按「單人」並允許使用鏡頭就能玩；按「多人」可以和朋友搶同一根樹幹。
 
 對著鏡頭搓動雙手，10 秒內把木棍搓到起火的網頁遊戲。電腦和手機瀏覽器都能玩。
 
-## 怎麼玩
+## 怎麼玩（單人）
 
-1. 按「開啟鏡頭」，允許瀏覽器使用鏡頭。
+1. 按「單人」，允許瀏覽器使用鏡頭。
 2. 裝置放穩，雙手舉到鏡頭前合掌，**指尖指向鏡頭**，像夾著一根木棍。
 3. 就位後自動倒數 3、2、1，不用碰螢幕。
 4. 一手往前、一手往後，快速搓動。一個來回算一下，10 秒內約 30 下會起火；停下來溫度會下降。
@@ -19,6 +19,29 @@
 遊戲有音效：倒數、搓木（跟著你的速度，停手就停）、起火、下雨。喇叭按鈕可以隨時靜音，下次開啟會記得。手機沒聲音時，先檢查音量和靜音模式。
 
 光線亮、手離鏡頭約 40～80 公分、兩手都在畫面裡，最容易偵測。指尖朝上搓也可以。
+
+## 多人模式（2～8 人）
+
+大家在同一根長樹幹上鑽木取火。一局 45 秒，時間到樹幹燒光，**那時火最大的人獲勝**。
+
+1. 在開始畫面按「多人」，輸入暱稱。不用註冊帳號。
+2. 一個人按「建立房間」，其他人掃 QR code、點分享連結，或輸入 6 位數房號加入。每個人用自己的裝置和鏡頭。
+3. 房主按「開始」，所有人一起倒數 3、2、1。倒數時手往左右移，先選好位置。
+4. 合掌前後搓讓木棍生熱。手往左右移，木棍就跟著移，也可以把別人擠開；搓得越快，推力越大。
+
+規則：
+
+- **溫度留在樹幹上，不會跟著人走**。左邊鑽到 200°C，移到還沒熱的右邊就是 25°C。
+- 熱從鑽的地方往兩側傳：到熱範圍的 2/3 處，升溫剩一半；到邊緣是 0。熱範圍的半徑是樹幹長度的一半。幾個人的熱會相加，最高 800°C，沒人鑽會慢慢降溫。
+- **火力看你搓的速度和腳下的溫度，速度更重要**。明顯搓得比較快的人，站在邊邊也大多會贏；差不多快時，站在熱的地方比較有利。站在別人的熱點上不搓，沒有火；腳下還是 25°C 時也沒有火。
+- 勝負看最後 1 秒的平均火力，相同就並列。全部人都沒有火就沒有贏家。
+- 局中加入的人先看，下一局上場。有人離線，他的火會熄掉，遊戲繼續。房主離線時暫停約 6 秒，由另一個人接手，從原本的進度繼續。
+
+所有數值都在 `js/multi/config.js`。
+
+### 怎麼連線
+
+瀏覽器之間直接連線（WebRTC），用 PeerJS 的免費公共服務 `0.peerjs.com` 互相找到對方，不需要自己的伺服器。做法取自 Sheep year game。房主的裝置負責計算溫度、位置和時間。沒有中繼伺服器，所以有些公司、學校或行動網路會連不起來，這時請連同一個 Wi-Fi，或換一種網路。
 
 ## 加入主畫面
 
@@ -48,7 +71,12 @@ node tools/serve.mjs
 
 - 鏡頭影像只在你的裝置上處理，不錄影、不上傳。
 - 最佳紀錄和靜音設定只存在這個瀏覽器的 localStorage。
-- 所有檔案都從本站載入。頁面的安全設定（CSP）只准程式和本站連線。
+- 單人：所有檔案都從本站載入。頁面的安全設定（CSP）只准程式和本站連線。
+- 多人（獨立的 `multi.html`）：
+  - 鏡頭畫面一樣不會傳出去。同房的人之間只傳暱稱、顏色、手的左右位置、搓動次數、分數、鏡頭是否準備好，和裝置順不順（用來挑接手的房主）。
+  - 配對時會連到 PeerJS 的公共服務 `0.peerjs.com`，並用 Google 和 Cloudflare 的 STUN 服務查自己的網路位址。這些服務看得到你的 IP 位址。
+  - 裝置之間直接連線，所以**同房的人有可能看到你的 IP 位址**。只和認識的人玩比較安心。
+  - 暱稱存在這個瀏覽器的 localStorage。
 
 ## 程式結構
 
@@ -65,6 +93,12 @@ node tools/serve.mjs
 | `js/scene.js`、`js/effects.js`、`js/ui.js` | 木棍木板、粒子、文字面板 |
 | `js/audio.js` | 音效，全部即時合成，沒有外部音檔 |
 | `js/sim.js` | 合成的手（測試與模擬模式） |
+| `multi.html`、`css/multi.css` | 多人頁和樣式 |
+| `js/multi/config.js` | 多人的規則數值和連線參數 |
+| `js/multi/sim.js` | 溫度場、火力、推擠、計時、名次（不碰畫面和網路） |
+| `js/multi/steer.js`、`js/multi/eyes.js` | 手的左右位置 → 樹幹位置；鏡頭和搓動判斷沿用單人的 |
+| `js/multi/net.js`、`js/multi/session.js` | PeerJS 連線；房間、重新連線、換房主 |
+| `js/multi/view.js`、`js/multi/main.js`、`js/multi/qr.js` | 樹幹畫面、主流程、在本機產生 QR code |
 | `manifest.webmanifest` | 加入主畫面的名稱、圖示、開啟方式 |
 | `tools/rub/` | 產生 3D 訓練影像、訓練、匯出模型的腳本 |
 | `icons/` | 主畫面圖示；`icon.svg` 是原稿，改完用 `TOOLS=… node icons/build.mjs` 重新輸出 PNG |
@@ -87,11 +121,14 @@ node tools/serve.mjs
 npm test                                        # 計數、模型（和 Python 逐值比對）、遊戲規則、音效邏輯
 TOOLS=… OUT=… node tests/ui.mjs                 # 真瀏覽器：各尺寸、錯誤提示、真模型載入、靜音按鈕
 TOOLS=… node tests/audio.mjs                    # 音效：音量、殘留、有無音效的每格時間
+TOOLS=… OUT=… node tests/multi-ui.mjs           # 多人頁：版面、音效、錯誤提示；加 fps 量 8 人的每格時間
+TOOLS=… node tests/multi-online.mjs two         # 多人真連線：two、four、host、full、errors、lag（會開很多瀏覽器）
+GAME=. HANDS=… TOOLS=… node tests/multi-slide/run.mjs         # 左右橫移會不會被誤算成搓動
 HAND_GLB=… TOOLS=… OUT=… node tests/hands3d/run.mjs holdout   # 3D 手影像 → 真模型 → 計數
 GAME=. HANDS=… TOOLS=… BG=… node tests/rub3d/run.mjs tune out.json   # 指尖朝鏡頭：3D 手影像 → 整條流程 → 計數
 ```
 
-後四項需要在專案外的資料夾（`TOOLS`）安裝 `playwright` 和 `three`；手模型（`HAND_GLB`、`HANDS`）和背景照片（`BG`）不附在專案裡。
+除了 `npm test`，其他都需要在專案外的資料夾（`TOOLS`）安裝 `playwright` 和 `three`；手模型（`HAND_GLB`、`HANDS`）和背景照片（`BG`）不附在專案裡。
 
 ### 準確度（2026-12-28 量測，電腦上的測試）
 
@@ -116,7 +153,7 @@ GAME=. HANDS=… TOOLS=… BG=… node tests/rub3d/run.mjs tune out.json   # 指
 
 ## 第三方授權
 
-MediaPipe Tasks Vision 0.10.35 與 HandLandmarker 模型（Apache-2.0）、Noto Serif TC 字型子集（SIL OFL 1.1）。來源與選用原因見 `vendor/README.md`。
+MediaPipe Tasks Vision 0.10.35 與 HandLandmarker 模型（Apache-2.0）、Noto Serif TC 字型子集（SIL OFL 1.1）、PeerJS 1.5.5（MIT，只有多人頁使用）。來源與選用原因見 `vendor/README.md`。
 
 ## 修改紀錄（由 Claude 協助修改）
 
@@ -124,3 +161,4 @@ MediaPipe Tasks Vision 0.10.35 與 HandLandmarker 模型（Apache-2.0）、Noto 
 - 2026-12-28：加上音效（倒數、搓木、起火、下雨）和靜音按鈕，全部即時合成、沒有外部音檔；計數、難度、手部偵測沒有改。單元測試和 Chromium 瀏覽器測試通過。同日上線，已確認 <https://thortsui.github.io/Hand-made-fire-game/> 能開、有聲音。沒有真人聽過，真手機和 Safari、Firefox 沒測。
 - 2026-12-28：加上「加入主畫面」用的圖示和全螢幕開啟設定，分頁小圖示換成同系列；瀏海和底部橫條不會擋到計時、次數和按鈕。計數、難度、偵測、音效沒有改。單元測試和 Chromium 測試通過，真手機加入主畫面未測。同日上線，已確認 <https://thortsui.github.io/Hand-made-fire-game/> 能開、圖示讀得到。
 - 2026-12-28：搓手判斷換成自己訓練的小模型（`js/rubnet.js`、`models/rub.bin`，約 0.4 MB），解決「有搓卻沒算到」，主要針對兩手合掌、指尖朝鏡頭的姿勢；開始畫面和就位提示改成說明這個姿勢。難度、倒數、音效沒有改。單元測試、Chromium 瀏覽器測試、3D 手和 4 個人的公開影片測過；指尖朝鏡頭的真人、真手機沒測。同日上線，已確認 <https://thortsui.github.io/Hand-made-fire-game/> 能開、新模型載入成功。
+- 2026-12-29：加上多人模式（2～8 人、同一根樹幹、45 秒），獨立頁 `multi.html`，用 PeerJS 直接連線；開始畫面改成「單人」「多人」兩個入口，單人玩法和安全設定不變。單元測試、Chromium 畫面測試和 2、4、8 人真連線測試（模擬的手）通過。真人、真手機、Safari、Firefox、不同網路之間的連線沒測。火力以速度為主。同日上線。

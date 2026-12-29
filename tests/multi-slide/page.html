@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="zh-Hant-TW"><meta charset="utf-8"><title>左右橫移測試</title><body style="margin:0;background:#222"><script type="module">
+// 3D 手左右橫移：量單人的計數會多算幾下、多人的橫移抑制剩幾下，以及木棍位置跟得準不準
+import { createStage, makeSpec, frameTimes } from '/tools/rub/stage.js';
+import { HandDetector } from '/js/detector.js';
+import { HandPipeline } from '/js/pipeline.js';
+import { parseModel } from '/js/rubnet.js';
+import { SPOT } from '/js/config.js';
+import { SPOT_EVERY } from '/js/multi/config.js';
+import { HandSteer } from '/js/multi/steer.js';
+SPOT.playEveryMs = SPOT_EVERY;
+const stage = await createStage({ photos: [] }), cv = stage.gl.domElement; document.body.append(cv);
+const nets = await (await fetch('/models/rub.bin')).arrayBuffer(); let detector, clock = 1000;
+const WARM = 1.7, SEC = 8;
+window.run = async ({ name, seed, over, amp, hz, hold }) => {
+  const o = makeSpec(seed, { leave: false, pauses: 0, drop: 0, drift: .004, common: 0, shake: .1, dist: .55, fov: 46, aspect: 16 / 9, fps: 30, tilt: 0, yaw: 0, light: 1, noise: .01, tone: 1.4, at: [0, -.03], ...over });
+  o.sec = WARM + SEC; if (o.kind === 'rub') o.lead = WARM - .1; await stage.setup(o);
+  const H = o.aspect < 1 ? 1280 : 720, W = Math.round(H * o.aspect); stage.gl.setSize(W, H, false);
+  // 來回橫移；hold：移過去、停住、再移回來（比較像真的在換位置）
+  const move = (t) => { if (t < WARM) return 0; const p = 2 * Math.PI * hz * (t - WARM); return amp * (hold ? Math.tanh(4 * Math.sin(p)) : Math.sin(p)); };
+  const M = stage.motion, common = M.common.bind(M); M.common = (t) => { const c = common(t); c[0] += move(t); return c; };
+  detector ??= await HandDetector.create({}); const pipe = new HandPipeline(parseModel(nets)), steer = new HandSteer(); clock += 3000; const base = clock;
+  let on = false, raw = 0, kept = 0, seen = 0, n = 0, top = 0; const pos = [], want = [], half = o.dist * Math.tan(o.fov / 2 * Math.PI / 180) * o.aspect;
+  for (const s of frameTimes(o)) {
+    stage.render(s, W, H, null, null, 3); const t = base + s * 1000, lm = detector.detect(cv, t); clock = t;
+    if (!on && s >= WARM) { on = true; pipe.startCounting(); }
+    const r = pipe.process(t, lm, cv, W, H, on, true), q = steer.update(t, r, lm.length > 0, o.aspect);
+    if (on) { n++; raw += r.stroke.added; kept += q.strokes; if (q.hand != null) seen++; top = Math.max(top, steer.slide); pos.push(q.hand); want.push(move(s) / half / 2); }
+    if (n % 12 === 0) await new Promise((k) => setTimeout(k));
+  }
+  // 位置：找最像的延遲，再看誤差
+  let best = [9, 0]; for (let lag = 0; lag < 14; lag++) { let e = 0, k = 0; for (let i = lag; i < pos.length; i++) if (pos[i] != null) { const g = Math.max(0, Math.min(1, .5 - want[i - lag] / .56)); e += Math.abs(pos[i] - g); k++; } if (e / k < best[0]) best = [e / k, lag]; }
+  return { 情境: name, 實際來回: +(M.phase(WARM + SEC) - M.phase(WARM)).toFixed(1), 原本算到: raw / 2, 抑制後: kept / 2, 最快橫移: +top.toFixed(1), 看得到手: +(seen / n).toFixed(2), 位置誤差: +best[0].toFixed(3), 延遲毫秒: Math.round(best[1] * 1000 / o.fps), 範圍: [Math.min(...pos.filter((v) => v != null)), Math.max(...pos.filter((v) => v != null))].map((v) => v.toFixed(2)).join('～') };
+};
+window.ready = true;
+</script></body></html>
