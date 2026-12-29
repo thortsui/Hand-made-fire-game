@@ -161,4 +161,4 @@ MediaPipe Tasks Vision 0.10.35 與 HandLandmarker 模型（Apache-2.0）、Noto 
 - 2026-12-28：加上音效（倒數、搓木、起火、下雨）和靜音按鈕，全部即時合成、沒有外部音檔；計數、難度、手部偵測沒有改。單元測試和 Chromium 瀏覽器測試通過。同日上線，已確認 <https://thortsui.github.io/Hand-made-fire-game/> 能開、有聲音。沒有真人聽過，真手機和 Safari、Firefox 沒測。
 - 2026-12-28：加上「加入主畫面」用的圖示和全螢幕開啟設定，分頁小圖示換成同系列；瀏海和底部橫條不會擋到計時、次數和按鈕。計數、難度、偵測、音效沒有改。單元測試和 Chromium 測試通過，真手機加入主畫面未測。同日上線，已確認 <https://thortsui.github.io/Hand-made-fire-game/> 能開、圖示讀得到。
 - 2026-12-28：搓手判斷換成自己訓練的小模型（`js/rubnet.js`、`models/rub.bin`，約 0.4 MB），解決「有搓卻沒算到」，主要針對兩手合掌、指尖朝鏡頭的姿勢；開始畫面和就位提示改成說明這個姿勢。難度、倒數、音效沒有改。單元測試、Chromium 瀏覽器測試、3D 手和 4 個人的公開影片測過；指尖朝鏡頭的真人、真手機沒測。同日上線，已確認 <https://thortsui.github.io/Hand-made-fire-game/> 能開、新模型載入成功。
-- 2026-12-29：加上多人模式（2～8 人、同一根樹幹、45 秒），獨立頁 `multi.html`，用 PeerJS 直接連線；開始畫面改成「單人」「多人」兩個入口，單人玩法和安全設定不變。單元測試、Chromium 畫面測試和 2、4、8 人真連線測試（模擬的手）通過。真人、真手機、Safari、Firefox、不同網路之間的連線沒測。火力以速度為主。同日上線。
+- 2026-12-29：加上多人模式（2～8 人、同一根樹幹、45 秒），獨立頁 `multi.html`，用 PeerJS 直接連線；開始畫面改成「單人」「多人」兩個入口，單人玩法和安全設定不變。單元測試、Chromium 畫面測試和 2、4、8 人真連線測試（模擬的手）通過。真人、真手機、Safari、Firefox、不同網路之間的連線沒測。火力以速度為主。同日上線，已確認 <https://thortsui.github.io/Hand-made-fire-game/multi.html> 能開、兩人連線玩完一局。
